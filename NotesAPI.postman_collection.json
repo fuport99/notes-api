@@ -1,0 +1,127 @@
+{
+  "info": {
+    "name": "Notes API Test Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET /api/notes — Штатная работа (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус ответа 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Ответ является валидным JSON', function () {",
+              "    pm.response.to.be.json;",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.be.an('array');",
+              "});",
+              "",
+              "pm.test('Структура и преобразование полей корректны', function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.length).to.be.above(0);",
+              "    const item = data[0];",
+              "    pm.expect(item).to.have.all.keys('id', 'title_user', 'content', 'formatted_date');",
+              "    pm.expect(item.title_user).to.include(' - ');",
+              "    pm.expect(item.formatted_date).to.match(/^\\d{2}\\.\\d{2}\\.\\d{4}$/);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/notes"
+      }
+    },
+    {
+      "name": "2. GET /api/notes?user_id=9999 — Данные не найдены (200 OK, [])",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус ответа 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Ответ является валидным JSON (пустой массив)', function () {",
+              "    pm.response.to.be.json;",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.be.an('array').that.is.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/notes?user_id=9999"
+      }
+    },
+    {
+      "name": "3. GET /api/notes?user_id=abc — Некорректный запрос (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус ответа 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Ответ является валидным JSON с полем error', function () {",
+              "    pm.response.to.be.json;",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property('error');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/notes?user_id=abc"
+      }
+    },
+    {
+      "name": "4. GET /api/notes — Внутренняя ошибка сервера (500 Internal Server Error)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус ответа 500 Internal Server Error', function () {",
+              "    pm.response.to.have.status(500);",
+              "});",
+              "",
+              "pm.test('Ответ является валидным JSON и содержит описание ошибки', function () {",
+              "    pm.response.to.be.json;",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property('error');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/notes"
+      }
+    }
+  ]
+}
